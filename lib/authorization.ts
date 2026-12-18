@@ -21,12 +21,12 @@ export function isAdminEmail(email: string | null | undefined) {
 export async function requireAdminSession() {
   const session = await getCurrentSessionUser();
   if (!session.user) {
-    return { ok: false, status: 401 as const, message: "Unauthorized" };
+    return { ok: false as const, status: 401 as const, message: "Unauthorized" };
   }
 
   if (!isAdminEmail(session.user.email)) {
-    return { ok: false, status: 403 as const, message: "Admin access required" };
+    return { ok: false as const, status: 403 as const, message: "Admin access required" };
   }
 
-  return { ok: true, status: 200 as const, user: session.user };
+  return { ok: true as const, status: 200 as const, user: session.user };
 }

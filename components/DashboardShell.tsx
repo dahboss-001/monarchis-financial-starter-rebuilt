@@ -1,27 +1,4 @@
-import Link from "next/link";
-import SiteNav from "./SiteNav";
-import { SignOutButton } from "./SignOutButton";
-
-export default function DashboardShell({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
-  const items = admin
-    ? ["Overview", "Client records", "KYC reviews", "Support queue", "Audit activity"]
-    : ["Overview", "Portfolio", "Documents", "Statements", "Support"];
-
-  return (
-    <>
-      <SiteNav />
-      <div className="dashlayout">
-        <aside className="sidebar">
-          <div className="sidebar-title">{admin ? "ADMINISTRATION" : "CLIENT SPACE"}</div>
-          {items.map((item) => (
-            <Link href={admin ? "/admin" : "/dashboard"} key={item}>
-              {item}
-            </Link>
-          ))}
-          <SignOutButton />
-        </aside>
-        <main className="dashmain">{children}</main>
-      </div>
-    </>
-  );
-}
+import Link from "next/link";import SiteNav from "./SiteNav";import {SignOutButton} from "./SignOutButton";
+export default function DashboardShell({children,admin=false}:{children:React.ReactNode;admin?:boolean}){
+ const items=admin?[["Overview","/admin"],["Customers","/admin/customers"],["KYC reviews","/admin/kyc"],["Payment requests","/admin/payments"],["Support queue","/admin/support"],["Investments","/admin/investments"],["Audit activity","/admin/audit"],["Configuration","/admin/configuration"]]:[["Overview","/dashboard"],["Onboarding","/onboarding"],["Accounts","/dashboard/accounts"],["Transactions","/dashboard/transactions"],["Investments","/dashboard/investments"],["Notifications","/dashboard/notifications"],["Verification","/dashboard/verification"],["Support","/dashboard/support"],["Settings","/dashboard/settings"]];
+ return <><SiteNav/><div className="dashlayout"><aside className="sidebar"><div className="sidebar-title">{admin?"ADMINISTRATION":"CLIENT SPACE"}</div>{items.map(([label,href])=><Link href={href} key={href}>{label}</Link>)}<SignOutButton/></aside><main className="dashmain">{children}</main></div></>}

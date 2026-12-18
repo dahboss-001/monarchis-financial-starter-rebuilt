@@ -3,6 +3,7 @@ import { requireAdminSession } from "@/lib/authorization";
 import { createProduct, listProducts } from "@/lib/monarchis-data";
 import { logDatabaseFailure } from "@/lib/postgres";
 import type { RiskBand } from "@/lib/monarchis-data";
+import { readJson, rateLimit, csrfGuard } from "@/lib/http";
 
 const riskBands: RiskBand[] = ["Conservative", "Balanced", "Growth", "Opportunistic"];
 
@@ -25,12 +26,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "products", 30) || csrfGuard(request); if (limited) return limited;
   const admin = await requireAdminSession();
   if (!admin.ok) {
     return NextResponse.json({ message: admin.message }, { status: admin.status });
   }
 
-  const body = await request.json();
+  const { body, error } = await readJson(request); if (error) return error;
   const name = String(body.name ?? "").trim();
   const summary = String(body.summary ?? "").trim();
   const riskBand = String(body.riskBand ?? "Balanced").trim();
@@ -50,10 +52,10 @@ export async function POST(request: Request) {
   if (!Number.isFinite(minAmount) || !Number.isFinite(maxAmount) || minAmount <= 0 || maxAmount <= 0 || minAmount > maxAmount) {
     return NextResponse.json({ message: "Investment limits must be valid and ordered correctly." }, { status: 400 });
   }
-  if (!Number.isFinite(feePercent) || feePercent < 0 || !Number.isInteger(durationMonths) || durationMonths < 1) {
+  if (!Number.isFinite(feePercent) || feePercent < 0 || feePercent > 100 || !Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 600) {
     return NextResponse.json({ message: "Fee must be non-negative and duration must be at least one month." }, { status: 400 });
   }
-  if (!["USD", "EUR", "GBP"].includes(currency.toUpperCase())) {
+  if (!["USD", "EUR", "GBP", "NGN"].includes(currency.toUpperCase())) {
     return NextResponse.json({ message: "Choose a supported currency." }, { status: 400 });
   }
 

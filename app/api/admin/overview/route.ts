@@ -3,7 +3,8 @@ import { requireAdminSession } from "@/lib/authorization";
 import { getAdminOverview } from "@/lib/monarchis-data";
 import { logDatabaseFailure } from "@/lib/postgres";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { rateLimit } = await import("@/lib/http"); const limited = rateLimit(request, "admin-overview", 60); if (limited) return limited;
   const admin = await requireAdminSession();
   if (!admin.ok) {
     return NextResponse.json({ message: admin.message }, { status: admin.status });

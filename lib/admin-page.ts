@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import {auth} from "@/lib/auth/server";import {isAdminEmail} from "@/lib/authorization";import {getAdminOverview} from "@/lib/monarchis-data";
+export async function requireAdminPage(){const{data}=await auth.getSession();if(!data?.user?.email)redirect("/auth");if(!isAdminEmail(data.user.email))redirect("/dashboard");return{user:data.user,overview:await getAdminOverview()}}

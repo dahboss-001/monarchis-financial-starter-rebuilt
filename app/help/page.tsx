@@ -1,0 +1,3 @@
+import PublicPage,{InfoCards} from "@/components/PublicPage";
+export const metadata={title:"Get help safely. | Monarchis Financial"};
+export default function Page(){return <PublicPage eyebrow="HELP CENTRE" title="Get help safely." lead="Never share passwords, one-time codes or full payment credentials with anyone claiming to be Monarchis."><InfoCards items={[["Account access", "Use password recovery from the sign-in page if you cannot access your account."], ["Verification", "Complete KYC information in the dashboard and monitor its status there."], ["Support tickets", "Signed-in clients can create tickets and view their own ticket history."]]}/></PublicPage>}

@@ -24,3 +24,6 @@ The UI does not create financial accounts or move money. KYC, database profile l
 The app now includes a premium public website, client dashboard, and admin dashboard. Configure `DATABASE_URL` to use Neon PostgreSQL; `/api/health/database` performs a read-only `SELECT 1` check and returns only `connected`, `unconfigured`, or `unavailable`. Database reads inspect the active schema and map only recognized columns. Writes use parameterized values and transactions, including audit events when the existing schema supports them. The application does not create, alter, or delete database tables.
 
 The JSON store is development-only. It is never used in production, and database errors do not silently fall back to local data. The existing schema must include compatible tables and columns for each operation; the repository does not establish that the live schema matches its documentation. In particular, product persistence requires an existing `investment_products` table. No real-money processing or investment execution is enabled.
+
+## Local M2–M8 build
+See `HANDOVER-M8.md`. Production requires `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (at least 32 characters) and `ADMIN_EMAILS`. Financial money movement is unavailable until provider, ledger schema and approvals are in place; payment requests are review-only.

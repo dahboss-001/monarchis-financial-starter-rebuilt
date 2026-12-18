@@ -1,0 +1,1 @@
+import SiteNav from "@/components/SiteNav";import SiteFooter from "@/components/SiteFooter";import {ResetPassword} from "@/components/PasswordRecovery";export const metadata={title:"Choose a new password"};export default function Page(){return <><SiteNav/><main className="section"><ResetPassword/></main><SiteFooter/></>}

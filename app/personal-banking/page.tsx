@@ -1,0 +1,3 @@
+import PublicPage,{InfoCards} from "@/components/PublicPage";
+export const metadata={title:"Banking built around your life. | Monarchis Financial"};
+export default function Page(){return <PublicPage eyebrow="PERSONAL BANKING" title="Banking built around your life." lead="Account, payment and support journeys are shown only when the underlying provider and account are configured. Monarchis does not display invented balances."><InfoCards items={[["Accounts", "View verified account information after sign-in when an account has been opened and linked."], ["Payments", "Deposit and withdrawal requests can be submitted for review; a request is not a completed transfer."], ["Support", "Create and track support tickets from your client dashboard."]]}/></PublicPage>}

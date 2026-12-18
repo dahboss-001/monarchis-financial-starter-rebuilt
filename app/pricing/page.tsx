@@ -1,0 +1,3 @@
+import PublicPage,{InfoCards} from "@/components/PublicPage";
+export const metadata={title:"Pricing without invented offers. | Monarchis Financial"};
+export default function Page(){return <PublicPage eyebrow="PRICING AND PLANS" title="Pricing without invented offers." lead="No paid plan is sold on this website until pricing, eligibility and billing are configured and approved."><InfoCards items={[["Client portal", "Account access and support tools are provided through the portal."], ["Product fees", "Any configured investment product must show its fee before an application."], ["Payment costs", "Provider charges, if applicable, must be disclosed before a payment is authorised."]]}/></PublicPage>}

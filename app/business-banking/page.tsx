@@ -1,0 +1,3 @@
+import PublicPage,{InfoCards} from "@/components/PublicPage";
+export const metadata={title:"Clearer financial operations for growing teams. | Monarchis Financial"};
+export default function Page(){return <PublicPage eyebrow="BUSINESS BANKING" title="Clearer financial operations for growing teams." lead="Business services require eligibility checks and provider configuration. Unavailable workflows are labelled rather than simulated."><InfoCards items={[["Operating accounts", "Account details appear only from verified backend records."], ["Payment requests", "Submit requests with an audit trail; approval does not itself move money."], ["Controls", "Administrative actions require server-side authorization and are auditable."]]}/></PublicPage>}

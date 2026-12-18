@@ -1,35 +1,4 @@
-import { NextResponse } from "next/server";
-import { getCurrentSessionUser } from "@/lib/authorization";
-import { createSupportTicket } from "@/lib/monarchis-data";
-import { logDatabaseFailure } from "@/lib/postgres";
-
-export async function POST(request: Request) {
-  const session = await getCurrentSessionUser();
-  if (!session.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-  if (!session.user.email) {
-    return NextResponse.json({ message: "Your authenticated account must have an email address." }, { status: 400 });
-  }
-
-  const body = await request.json();
-  const subject = String(body.subject ?? "").trim();
-  const message = String(body.message ?? "").trim();
-
-  if (!subject || !message) {
-    return NextResponse.json({ message: "Subject and message are required." }, { status: 400 });
-  }
-
-  try {
-    const record = await createSupportTicket({
-      email: session.user.email,
-      subject,
-      message,
-    });
-
-    return NextResponse.json({ message: "Support request created and sent to the review queue.", record }, { status: 201 });
-  } catch (error) {
-    logDatabaseFailure("support ticket creation", error);
-    return NextResponse.json({ message: "Persistent storage is unavailable or the existing schema does not support this request." }, { status: 503 });
-  }
-}
+import {NextResponse} from "next/server";import {getCurrentSessionUser} from "@/lib/authorization";import {createSupportTicket,getDashboardOverview} from "@/lib/monarchis-data";import {logDatabaseFailure} from "@/lib/postgres";import {readJson,rateLimit,csrfGuard} from "@/lib/http";import {validString} from "@/lib/validation";
+export async function GET(request:Request){const limited=rateLimit(request,"support-list",60);if(limited)return limited;const s=await getCurrentSessionUser();if(!s.user?.email)return NextResponse.json({message:"Unauthorized"},{status:401});try{return NextResponse.json({tickets:(await getDashboardOverview(s.user.email,s.user.id,s.user.name)).supportTickets})}catch(e){logDatabaseFailure("support listing",e);return NextResponse.json({message:"Persistent storage is unavailable."},{status:503})}}
+export async function POST(request:Request){const limited=rateLimit(request,"support",20)||csrfGuard(request);if(limited)return limited;const s=await getCurrentSessionUser();if(!s.user?.email)return NextResponse.json({message:"Unauthorized"},{status:401});const{body,error}=await readJson(request);if(error)return error;const subject=validString(body.subject,3,160),message=validString(body.message,3,4000);if(!subject||!message)return NextResponse.json({message:"Subject and message are required within length limits."},{status:400});
+ try{const record=await createSupportTicket({ownerId:s.user.id,email:s.user.email,subject,message});return NextResponse.json({message:"Support request created.",record},{status:201})}catch(e){logDatabaseFailure("support creation",e);return NextResponse.json({message:"Persistent storage is unavailable."},{status:503})}}

@@ -3,7 +3,8 @@ import { getCurrentSessionUser } from "@/lib/authorization";
 import { getDashboardOverview } from "@/lib/monarchis-data";
 import { logDatabaseFailure } from "@/lib/postgres";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { rateLimit } = await import("@/lib/http"); const limited = rateLimit(request, "dashboard", 60); if (limited) return limited;
   const session = await getCurrentSessionUser();
   if (!session.user) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

@@ -38,6 +38,7 @@ export type KycCaseRecord = {
   notes: string;
   status: "submitted" | "under_review" | "approved" | "rejected";
   createdAt: string;
+  ownerId?: string;
 };
 
 export type SupportTicketRecord = {
@@ -47,6 +48,8 @@ export type SupportTicketRecord = {
   message: string;
   status: "new" | "in_progress" | "resolved";
   createdAt: string;
+  ownerId?: string;
+  replies?: Array<{author:string;message:string;createdAt:string}>;
 };
 
 export type PaymentRequestRecord = {
@@ -59,6 +62,8 @@ export type PaymentRequestRecord = {
   status: "pending" | "approved" | "rejected" | "processing";
   note: string;
   createdAt: string;
+  ownerId?: string;
+  idempotencyKey?: string;
 };
 
 export type UserRecord = {
@@ -242,6 +247,8 @@ const COLUMN_ALIASES: Record<string, string[]> = {
   actor: ["actor", "actor_email", "user_email", "performed_by"],
   action: ["action", "action_type", "event_type"],
   detail: ["detail", "details", "metadata", "event_data"],
+  idempotencyKey: ["idempotency_key", "idempotencykey"],
+  ownerId: ["auth_user_id", "neon_auth_user_id", "auth_id", "external_user_id"],
 };
 
 const TABLE_NAMES = {
@@ -331,6 +338,7 @@ function mapKycCase(row: DatabaseRow): KycCaseRecord {
       ? status
       : "submitted") as KycCaseRecord["status"],
     createdAt: asString(readValue(row, "createdAt")),
+    ownerId: asString(readValue(row, "ownerId")) || undefined,
   };
 }
 
@@ -803,6 +811,7 @@ export async function createProduct(input: {
 }
 
 export async function createKycCase(input: {
+  ownerId?: string;
   applicantEmail: string;
   firstName: string;
   lastName: string;
@@ -821,6 +830,7 @@ export async function createKycCase(input: {
         country: input.country,
         documentType: input.documentType,
         notes: input.notes,
+        ownerId: input.ownerId,
         status: "submitted",
         createdAt: now,
       },
@@ -846,6 +856,7 @@ export async function createKycCase(input: {
     country: input.country,
     documentType: input.documentType,
     notes: input.notes,
+    ownerId: input.ownerId,
     status: "submitted",
     createdAt: getIsoNow(),
   };
@@ -858,6 +869,7 @@ export async function createKycCase(input: {
 }
 
 export async function createSupportTicket(input: {
+  ownerId?: string;
   email: string;
   subject: string;
   message: string;
@@ -870,6 +882,7 @@ export async function createSupportTicket(input: {
         email: input.email,
         subject: input.subject,
         message: input.message,
+        ownerId: input.ownerId,
         status: "new",
         createdAt: now,
       },
@@ -892,6 +905,8 @@ export async function createSupportTicket(input: {
     email: input.email,
     subject: input.subject,
     message: input.message,
+    ownerId: input.ownerId,
+    replies: [],
     status: "new",
     createdAt: getIsoNow(),
   };
@@ -904,6 +919,8 @@ export async function createSupportTicket(input: {
 }
 
 export async function createPaymentRequest(input: {
+  ownerId?: string;
+  idempotencyKey?: string;
   email: string;
   type: "deposit" | "withdrawal";
   amount: number;
@@ -922,6 +939,8 @@ export async function createPaymentRequest(input: {
         currency: input.currency.toUpperCase(),
         paymentMethod: input.paymentMethod,
         notes: input.note,
+        ownerId: input.ownerId,
+        idempotencyKey: input.idempotencyKey,
         status: "pending",
         createdAt: now,
       },
@@ -939,6 +958,11 @@ export async function createPaymentRequest(input: {
     throw new Error("DATABASE_URL is required for persistent payment requests.");
   }
 
+  const existingState = await readLocalStore();
+  if (input.idempotencyKey) {
+    const existing = existingState.paymentRequests.find((r) => r.email.toLowerCase() === input.email.toLowerCase() && r.idempotencyKey === input.idempotencyKey);
+    if (existing) return existing;
+  }
   const record: PaymentRequestRecord = {
     id: randomUUID(),
     email: input.email,
@@ -951,7 +975,7 @@ export async function createPaymentRequest(input: {
     createdAt: getIsoNow(),
   };
 
-  const current = await readLocalStore();
+  const current = existingState;
   const next = { ...current, paymentRequests: [record, ...current.paymentRequests] };
   await writeLocalStore(next);
   await appendAudit(input.email, `payment_request_${input.type}`, `${input.type} request created for ${record.amount} ${record.currency}. Pending review.`);
@@ -1032,9 +1056,17 @@ export async function getDashboardOverview(
     status: hasDatabaseConfig() ? "database-connected" : "local-store",
     userEmail,
     stats,
-    activity: [],
+    activity: [
+      ...state.paymentRequests.map((r) => ({ title: `${r.type} request ${r.status}`, detail: `${r.amount} ${r.currency} via ${r.paymentMethod}. Request only; no funds moved.`, meta: r.createdAt })),
+      ...state.kycCases.map((r) => ({ title: `KYC ${r.status.replaceAll("_", " ")}`, detail: `${r.documentType} submitted for ${r.country}.`, meta: r.createdAt })),
+      ...state.supportTickets.map((r) => ({ title: `Support ticket ${r.status.replaceAll("_", " ")}`, detail: r.subject, meta: r.createdAt })),
+    ].sort((a,b)=>b.meta.localeCompare(a.meta)).slice(0,10),
     portfolio: [],
-    notifications: [],
+    notifications: [
+      ...state.paymentRequests.filter(r=>r.status!=="pending").map(r=>({title:"Payment request updated",detail:`${r.type} request is ${r.status}.`,time:r.createdAt})),
+      ...state.kycCases.filter(r=>r.status!=="submitted").map(r=>({title:"Verification updated",detail:`KYC status is ${r.status.replaceAll("_"," ")}.`,time:r.createdAt})),
+      ...state.supportTickets.filter(r=>r.status!=="new").map(r=>({title:"Support updated",detail:`Ticket "${r.subject}" is ${r.status.replaceAll("_"," ")}.`,time:r.createdAt})),
+    ],
     supportTickets: ticketState,
     kycCases: state.kycCases.slice(0, 3),
     paymentRequests: paymentState,
@@ -1064,4 +1096,44 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     auditLogs: state.auditLogs.slice(0, 8),
     products: state.products,
   };
+}
+
+export async function getOwnRecords(email: string) {
+  const overview = await getDashboardOverview(email);
+  // Overview intentionally returns recent records; detail pages use the same
+  // ownership-scoped source and never expose another client's records.
+  return overview;
+}
+
+export type AdminKind = "kyc" | "payment" | "support" | "product";
+const ADMIN_TABLES: Record<AdminKind,string> = { kyc: TABLE_NAMES.kycCases, payment: TABLE_NAMES.paymentRequests, support: TABLE_NAMES.supportTickets, product: TABLE_NAMES.products };
+export async function updateRecordStatus(kind: AdminKind, id: string, status: string, actor: string, reply?: string) {
+  if (reply && kind !== "support") throw new Error("Replies are only supported for support tickets.");
+  if (hasDatabaseConfig()) {
+    if (reply) throw new Error("Support replies require an approved replies schema; no reply was saved.");
+    return withDatabaseTransaction(async (client) => {
+      const table = ADMIN_TABLES[kind];
+      const columns = await getTableColumns(table, client);
+      if (!columns.length || !findColumn(columns, "status") || !findColumn(columns, "id")) throw new Error("Existing schema does not support this status update.");
+      const rows = await selectRows(table, { limit: 500 }, client);
+      const row = rows.find((r) => asString(readValue(r, "id")) === id);
+      if (!row) throw new Error("Record not found.");
+      await updateMappedRow(client, table, columns, readValue(row, "id"), { status });
+      await addAuditEvent(client, actor, `${kind}_status_updated`, `${kind} ${id} status set to ${status}.`);
+      return { id, status };
+    });
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("DATABASE_URL is required.");
+  const state = await readLocalStore();
+  const list = kind === "kyc" ? state.kycCases : kind === "payment" ? state.paymentRequests : kind === "support" ? state.supportTickets : state.products;
+  const record = (list as Array<{id:string;status:string}>).find((r) => r.id === id);
+  if (!record) throw new Error("Record not found.");
+  record.status = status;
+  if (reply && kind === "support") {
+    const ticket = record as SupportTicketRecord;
+    ticket.replies = [...(ticket.replies ?? []), { author: actor, message: reply, createdAt: getIsoNow() }];
+  }
+  await writeLocalStore(state);
+  await appendAudit(actor, `${kind}_status_updated`, `${kind} ${id} status set to ${status}.${reply ? " Support reply added." : ""}`);
+  return { id, status };
 }

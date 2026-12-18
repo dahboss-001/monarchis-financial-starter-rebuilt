@@ -34,6 +34,8 @@ export default function AuthPanel() {
       } else {
         const result = await authClient.signIn.email({ email: email.trim(), password });
         if (result.error) throw new Error(result.error.message || "Sign-in failed.");
+        // Full reload refreshes server-rendered session state.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/dashboard");
       }
     } catch (error) {
@@ -59,7 +61,7 @@ export default function AuthPanel() {
   if (signedInEmail) {
     return <section className="authcard">
       <div className="eyebrow">MONARCHIS CLIENT PORTAL</div>
-      <h1>You're signed in.</h1>
+      <h1>You are signed in.</h1>
       <p className="muted">{signedInEmail}</p>
       <a className="goldbtn" href="/dashboard">Open client dashboard</a>
       <button className="goldbtn" type="button" onClick={signOut} disabled={busy}>Sign out</button>
@@ -75,10 +77,10 @@ export default function AuthPanel() {
     <form onSubmit={submit}>
       {mode === "signup" && <div className="field"><label htmlFor="name">Full name</label><input id="name" autoComplete="name" required value={name} onChange={e => setName(e.target.value)} /></div>}
       <div className="field"><label htmlFor="email">Email address</label><input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-      <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></div>
+      <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 12 : 1} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /></div>
       <button className="goldbtn" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
     </form>
-    <p className="muted">{mode === "signin" ? "New to Monarchis?" : "Already registered?"} <button className="textbtn" type="button" onClick={() => {setMode(mode === "signin" ? "signup" : "signin"); setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></p>
+    {mode === "signin" && <p><a href="/auth/forgot-password">Forgot your password?</a></p>}<p className="muted">{mode === "signin" ? "New to Monarchis?" : "Already registered?"} <button className="textbtn" type="button" onClick={() => {setMode(mode === "signin" ? "signup" : "signin"); setMessage("");}}>{mode === "signin" ? "Create an account" : "Sign in instead"}</button></p>
     {message && <p role="status" className="notice">{message}</p>}
   </section>;
 }

@@ -1,73 +1,8 @@
-import { NextResponse } from "next/server";
-import { getCurrentSessionUser } from "@/lib/authorization";
-import { createPaymentRequest, getDashboardOverview } from "@/lib/monarchis-data";
-import { logDatabaseFailure } from "@/lib/postgres";
-
-export async function GET() {
-  const session = await getCurrentSessionUser();
-  if (!session.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-  if (!session.user.email) {
-    return NextResponse.json({ message: "Your authenticated account must have an email address." }, { status: 400 });
-  }
-
-  try {
-    const overview = await getDashboardOverview(session.user.email ?? null);
-    return NextResponse.json({
-      requests: overview.paymentRequests,
-      message: "Transaction requests are for review only. No live money movement is enabled.",
-    });
-  } catch (error) {
-    logDatabaseFailure("payment request listing", error);
-    return NextResponse.json({ message: "Persistent storage is unavailable." }, { status: 503 });
-  }
-}
-
-export async function POST(request: Request) {
-  const session = await getCurrentSessionUser();
-  if (!session.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-  if (!session.user.email) {
-    return NextResponse.json({ message: "Your authenticated account must have an email address." }, { status: 400 });
-  }
-
-  const body = await request.json();
-  const type = String(body.type ?? "").trim();
-  const amount = Number(body.amount ?? 0);
-  const currency = String(body.currency ?? "USD").trim();
-  const paymentMethod = String(body.paymentMethod ?? "").trim();
-  const note = String(body.note ?? "").trim();
-
-  if (!["deposit", "withdrawal"].includes(type)) {
-    return NextResponse.json({ message: "Request type must be deposit or withdrawal." }, { status: 400 });
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return NextResponse.json({ message: "Amount must be a positive number." }, { status: 400 });
-  }
-
-  if (!currency || !paymentMethod) {
-    return NextResponse.json({ message: "Currency and payment method are required." }, { status: 400 });
-  }
-
-  try {
-    const record = await createPaymentRequest({
-      email: session.user.email,
-      type: type as "deposit" | "withdrawal",
-      amount,
-      currency,
-      paymentMethod,
-      note,
-    });
-
-    return NextResponse.json({
-      message: `Your ${type} request has been submitted for admin review. No funds are transferred automatically.`,
-      record,
-    }, { status: 201 });
-  } catch (error) {
-    logDatabaseFailure("payment request creation", error);
-    return NextResponse.json({ message: "Persistent storage is unavailable or the existing schema does not support this request." }, { status: 503 });
-  }
-}
+import {NextResponse} from "next/server";import {getCurrentSessionUser} from "@/lib/authorization";import {createPaymentRequest,getDashboardOverview} from "@/lib/monarchis-data";import {logDatabaseFailure} from "@/lib/postgres";import {readJson,rateLimit,csrfGuard} from "@/lib/http";import {validAmount,validCurrency,validIdempotencyKey,validString} from "@/lib/validation";
+export async function GET(request:Request){const limited=rateLimit(request,"payments-list",60);if(limited)return limited;const s=await getCurrentSessionUser();if(!s.user?.email)return NextResponse.json({message:"Unauthorized"},{status:401});try{const o=await getDashboardOverview(s.user.email,s.user.id,s.user.name);return NextResponse.json({requests:o.paymentRequests,message:"Review requests only. No live money movement is enabled."})}catch(e){logDatabaseFailure("payment listing",e);return NextResponse.json({message:"Persistent storage is unavailable."},{status:503})}}
+export async function POST(request:Request){const limited=rateLimit(request,"payments",20)||csrfGuard(request);if(limited)return limited;const s=await getCurrentSessionUser();if(!s.user?.email)return NextResponse.json({message:"Unauthorized"},{status:401});const{body,error}=await readJson(request);if(error)return error;
+ const type=body.type,amount=validAmount(body.amount),currency=validCurrency(body.currency),paymentMethod=validString(body.paymentMethod,2,60),note=validString(body.note??"",0,500);
+ const rawKey=request.headers.get("idempotency-key")??body.idempotencyKey;const idempotencyKey=rawKey==null?undefined:validIdempotencyKey(rawKey);
+ if(type!=="deposit"&&type!=="withdrawal")return NextResponse.json({message:"Type must be deposit or withdrawal."},{status:400});
+ if(!amount||!currency||!paymentMethod||note===null||idempotencyKey===null)return NextResponse.json({message:"Valid amount, supported currency, payment method and optional idempotency key are required."},{status:400});
+ try{const record=await createPaymentRequest({ownerId:s.user.id,idempotencyKey,email:s.user.email,type,amount,currency,paymentMethod,note});return NextResponse.json({message:`${type} request submitted for review. No funds moved.`,record},{status:201})}catch(e){logDatabaseFailure("payment creation",e);return NextResponse.json({message:"Persistent storage is unavailable or schema does not support this request."},{status:503})}}
