@@ -1,4 +1,6 @@
 import { auth } from "@/lib/auth/server";
+import { isAdminEmail } from "@/lib/admin-allowlist";
+export { isAdminEmail };
 
 export async function getCurrentSessionUser() {
   const { data, error } = await auth.getSession();
@@ -9,14 +11,6 @@ export async function getCurrentSessionUser() {
   return { user: data.user, error: null };
 }
 
-export function isAdminEmail(email: string | null | undefined) {
-  const admins = (process.env.ADMIN_EMAILS || "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-
-  return Boolean(email && admins.includes(email.toLowerCase()));
-}
 
 export async function requireAdminSession() {
   const session = await getCurrentSessionUser();

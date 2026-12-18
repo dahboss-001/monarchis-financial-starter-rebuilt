@@ -4,9 +4,9 @@ import SiteFooter from "@/components/SiteFooter";
 const services = [
   ["Client account services", "Secure onboarding, account review and profile administration for registered users."],
   ["Financial planning information", "Structured educational guidance, portfolio framing and product review principles."],
-  ["Secure document submission", "KYC and document journey management with explicit review checkpoints."],
+  ["KYC information review", "Submit identity information for review. Document upload is unavailable until secure storage is approved — never email identity documents."],
   ["Client support", "Responsive assistance for onboarding, access, compliance and general enquiries."],
-  ["Statements and records", "A transparent record-keeping flow designed to support clarity and auditability."],
+  ["Records", "Your payment requests, KYC submissions and support tickets, shown only from backend records."],
   ["Identity and eligibility review", "Controlled review of user status, onboarding conditions and access requirements."],
 ];
 

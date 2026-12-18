@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function SiteNav() {
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label="Primary">
       <Link className="brand" href="/">MONARCHIS<span> FINANCIAL</span></Link>
       <div className="navlinks">
         <Link href="/about">About</Link>

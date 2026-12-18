@@ -2,22 +2,22 @@ import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 
 const highlights = [
-  "Portfolio oversight",
-  "KYC and onboarding review",
-  "Secure document workflow",
-  "Client support and guidance",
+  "Register and complete onboarding",
+  "Submit KYC information for review",
+  "Track payment requests (review only)",
+  "Support tickets and account settings",
 ];
 
 const productCards = [
-  { title: "Private client oversight", copy: "A clear account experience that helps clients track onboarding, documentation and service requests from one secure portal." },
-  { title: "Institutional-grade risk review", copy: "Every service pathway is designed with clear disclosure, review checkpoints and responsible access controls." },
-  { title: "Operational transparency", copy: "Client activity, support tickets and account actions remain visible through structured, auditable workflows." },
+  { title: "Onboarding and review", copy: "Register, complete your profile and submit KYC information. Statuses are shown from backend records; document upload is not yet available." },
+  { title: "Payment requests, not payments", copy: "Deposit and withdrawal requests can be submitted for review. Approval records a decision only — no money is held, moved or invested." },
+  { title: "Support and records", copy: "Create support tickets, view your own records and manage profile, verification and session settings." },
 ];
 
 const steps = [
   "Register and create your secure account.",
   "Complete verification and review requirements.",
-  "Access your dashboard, statements and support tools.",
+  "Access your dashboard and support tools. Balances and statements appear only from verified records.",
 ];
 
 const faqs = [
@@ -34,10 +34,10 @@ export default function Home() {
         <section className="hero">
           <div className="hero-grid">
             <div>
-              <div className="eyebrow">PRIVATE FINANCIAL SERVICES PLATFORM</div>
+              <div className="eyebrow">DEMO &amp; ONBOARDING PLATFORM</div>
               <h1>Clarity for your <em>financial future.</em></h1>
               <p className="lead">
-                Monarchis Financial brings together secure onboarding, portfolio insight, risk-aware account management and a premium client experience.
+                Monarchis Financial is in demonstration and onboarding mode: register, complete verification information and use review workflows. Live deposits, withdrawals and investments are not enabled, and no returns are promised.
               </p>
               <div className="cta-row">
                 <a className="goldbtn" href="/auth">Open client portal</a>
@@ -45,7 +45,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-panel">
-              <div className="eyebrow">WHY CLIENTS CHOOSE US</div>
+              <div className="eyebrow">WHAT YOU CAN DO TODAY</div>
               <ul>
                 {highlights.map((item) => (
                   <li key={item}>{item}</li>
