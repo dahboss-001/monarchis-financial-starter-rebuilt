@@ -258,6 +258,13 @@ export const SEARCH_INDEX: SearchEntry[] = [
     keywords: ["fees", "total cost", "commission", "spread", "fx margin", "custody fee", "management fee", "charges"],
     group: "Banking and services",
   },
+  {
+    title: "Agricultural allocation rehearsal",
+    href: "/agriculture/allocation",
+    summary: "Spread a hypothetical amount across eight agricultural categories with concentration, correlation and seasonality warnings. Not open, no return projected, nothing submitted.",
+    keywords: ["agriculture allocation", "diversification", "concentration", "crop", "poultry", "livestock", "aquaculture", "seasonal"],
+    group: "Agriculture",
+  },
   // Help and trust
   {
     title: "Help centre",
@@ -337,6 +344,20 @@ export const SEARCH_INDEX: SearchEntry[] = [
     keywords: ["risk", "warning", "capital at risk", "guaranteed returns", "loss"],
     group: "Legal and choices",
   },
+  { title: "Agriculture", href: "/agriculture", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","agriculture"], group: "Agriculture" },
+  { title: "Agriculture/Projects", href: "/agriculture/projects", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","projects"], group: "Agriculture" },
+  { title: "Agriculture/Plans", href: "/agriculture/plans", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","plans"], group: "Agriculture" },
+  { title: "How It Works", href: "/how-it-works", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","how-it-works"], group: "Agriculture" },
+  { title: "Operations", href: "/operations", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","operations"], group: "Agriculture" },
+  { title: "Performance", href: "/performance", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","performance"], group: "Agriculture" },
+  { title: "Leadership", href: "/leadership", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","leadership"], group: "Agriculture" },
+  { title: "Media", href: "/media", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","media"], group: "Agriculture" },
+  { title: "Testimonials", href: "/testimonials", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","testimonials"], group: "Agriculture" },
+  { title: "Crypto Payments", href: "/crypto-payments", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","crypto-payments"], group: "Agriculture" },
+  { title: "Aml Kyc", href: "/aml-kyc", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","aml-kyc"], group: "Agriculture" },
+  { title: "Crypto Policy", href: "/crypto-policy", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","crypto-policy"], group: "Agriculture" },
+  { title: "Withdrawal Policy", href: "/withdrawal-policy", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","withdrawal-policy"], group: "Agriculture" },
+  { title: "News", href: "/news", summary: "Agricultural platform page. Not open: no project, plan, deposit or return is offered.", keywords: ["agriculture","farm","crypto","policy","news"], group: "Agriculture" }
 ];
 
 function normalise(value: string): string {

@@ -601,3 +601,43 @@ Local branch only; discard branch or revert milestone commits. Production untouc
   decisions, partner verification/agreement, legal review, DB/auth
   verification and providers — see docs/MVP-AUDIT.md queue.
   `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## Master directive pass — agricultural platform (19 Dec 2026, local only)
+- Home repositioned: agricultural investment, not yet open, navy/forest/gold.
+- New: lib/agriculture-platform.ts (8 categories, project/plan publish guards,
+  $100 proposed minimum, guaranteed returns refused, distribution arithmetic
+  from realised funds only, crypto USDT/USDC/BTC/ETH architecture disabled
+  fail-closed with hash/confirmation/duplicate/screenshot guards, ledger
+  balance validation, media/testimonial authenticity guards, admin modules,
+  feature classification registry).
+- New pages: /agriculture, /agriculture/projects, /agriculture/plans,
+  /how-it-works, /operations, /performance, /leadership, /media,
+  /testimonials, /crypto-payments, /aml-kyc, /crypto-policy,
+  /withdrawal-policy, /news, /admin/agriculture. Footer/sitemap/search wired.
+  Catalogues honestly empty; no farm/return/testimonial/licence invented.
+- Delivery/classification report: docs/MASTER-DIRECTIVE-DELIVERY.md.
+- DB untouched/not woken; no push/deploy/spend/live money in this pass.
+
+## 2026-12-19 agricultural allocation rehearsal (local only)
+- `lib/agri-allocation.ts` + public `/agriculture/allocation` +
+  AgriAllocationPreview: spread a hypothetical USD amount across the 8
+  agricultural categories; proposed-$100-minimum, liquid-savings,
+  100%-total, unknown-category and acknowledgement blockers;
+  concentration (>40% single category, <3 categories), correlated-risk
+  (feed/disease, weather/price, throughput/spoilage), seasonality
+  (<12-month horizon) and affordability warnings; effective-category
+  concentration measure. Every allocation is "blocked" — no project,
+  plan, partner or legal clearance exists; no return/yield/distribution
+  projected, nothing stored or sent, no bank/wallet detail asked for.
+  Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 161/161 (3 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL; route prerendered static).
+- Runtime: /, /agriculture/allocation, /agriculture, /tools 200;
+  unknown 404; /api/status still demo/not_checked, moneyMovement
+  unavailable. Server stopped after checks.
+- Screenshots: agri-allocation-desktop-2026-12-19.png,
+  agri-allocation-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend/live money. A real allocation still requires
+  authentic verified projects, a verified licensed partner, legal
+  clearance and the owner gate per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).

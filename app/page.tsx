@@ -34,14 +34,14 @@ export default function Home() {
         <section className="hero">
           <div className="hero-grid">
             <div>
-              <div className="eyebrow">DEMO &amp; ONBOARDING PLATFORM</div>
-              <h1>Clarity for your <em>financial future.</em></h1>
+              <div className="eyebrow">AGRICULTURAL INVESTMENT — NOT YET OPEN</div>
+              <h1>Agriculture, <em>with evidence first.</em></h1>
               <p className="lead">
-                Monarchis Financial is in demonstration and onboarding mode: register, complete verification information and use review workflows. Live deposits, withdrawals and investments are not enabled, and no returns are promised.
+                Monarchis Financial is being built as an agricultural investment platform around verifiable projects — crops, livestock, poultry, aquaculture, processing and supply chains. It is not open: no project is published, no plan is on sale, no deposit (fiat or crypto) is accepted, and no return is promised. Capital would be at risk.
               </p>
               <div className="cta-row">
                 <a className="goldbtn" href="/auth">Open client portal</a>
-                <a className="outline" href="/services">Explore services</a>
+                <a className="outline" href="/agriculture">Agricultural platform</a>
               </div>
             </div>
             <div className="hero-panel">
@@ -53,6 +53,12 @@ export default function Home() {
               </ul>
             </div>
           </div>
+        </section>
+
+        <section className="section">
+          <div className="eyebrow">AGRICULTURAL ECOSYSTEM</div>
+          <h2>Eight categories. Zero invented farms.</h2>
+          <p>Crop production, commercial farming, livestock, poultry, aquaculture, processing, supply chains, and storage &amp; distribution. Every future project must evidence location, operator, authentic media, funding target, assumptions, risks and documents before it can publish. <a href="/agriculture/projects">Project portfolio</a> · <a href="/agriculture/plans">Investment plans</a> · <a href="/how-it-works">How it works</a></p>
         </section>
 
         <section className="section">

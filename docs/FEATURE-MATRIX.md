@@ -54,6 +54,10 @@ and verified locally — not available to the public.
 - Fees & total-cost preview (`/fees`: every real fee line "not cleared",
   hypothetical arithmetic only from visitor-typed rates, no Monarchis or
   partner fee figure invented).
+- Agricultural allocation rehearsal (`/agriculture/allocation`: spread a
+  hypothetical amount across the 8 categories, concentration/correlation/
+  seasonality/affordability guards, every allocation blocked, no return
+  projected and nothing submitted).
 - Complaints page with draft builder — a draft is **not** a submission; no
   verified complaints channel is configured yet.
 - Display preferences (light/dark theme, text size) stored on-device only,

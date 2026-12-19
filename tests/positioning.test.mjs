@@ -2,9 +2,9 @@ import test from "node:test";import assert from "node:assert/strict";import fs f
 const read=p=>fs.readFileSync(p,"utf8");
 test("demo/onboarding positioning above the fold, no deposit/return promise",()=>{
  const home=read("app/page.tsx");
- assert.match(home,/DEMO &amp; ONBOARDING|DEMO & ONBOARDING/);
- assert.match(home,/Live deposits, withdrawals and investments are not enabled/);
- assert.match(home,/no returns are promised/);
+ assert.match(home,/AGRICULTURAL INVESTMENT — NOT YET OPEN/);
+ assert.match(home,/no deposit \(fiat or crypto\) is accepted/);
+ assert.match(home,/no return is promised/);
  assert.doesNotMatch(home,/WHY CLIENTS CHOOSE US|Portfolio oversight|Secure document workflow/);
  assert.match(read("components/SiteFooter.tsx"),/no deposits are accepted/);
  assert.match(read("components/DashboardShell.tsx"),/Demo \/ review mode/);

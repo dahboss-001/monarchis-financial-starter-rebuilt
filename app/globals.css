@@ -3,6 +3,8 @@
   --n2: #10263b;
   --n3: #0d1c2c;
   --g: #c8a45b;
+  --forest: #14532d;
+  --forest2: #1b6b3a;
   --c: #f3f0e8;
   --m: #aab5c1;
   --l: rgba(255,255,255,0.18);
@@ -97,7 +99,7 @@ img { max-width: 100%; }
 .hero {
   min-height: 610px;
   padding: 120px 12vw 70px;
-  background: radial-gradient(ellipse at 80% 20%, rgba(32, 70, 101, 0.8), transparent 42%), var(--n);
+  background: radial-gradient(ellipse at 80% 20%, rgba(27, 107, 58, 0.45), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(200, 164, 91, 0.18), transparent 40%), var(--n);
 }
 
 .hero-grid {

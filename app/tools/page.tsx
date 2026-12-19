@@ -118,6 +118,12 @@ const TOOLS: Array<{ href: string; title: string; detail: string }> = [
       "Every real fee line shown as not cleared. Hypothetical arithmetic uses only rates you type; no fee figure is invented.",
   },
   {
+    href: "/agriculture/allocation",
+    title: "Agricultural allocation rehearsal",
+    detail:
+      "Spread a hypothetical amount across eight agricultural categories with concentration and seasonality warnings. Not open; no return is projected.",
+  },
+  {
     href: "/search",
     title: "Site search",
     detail:
