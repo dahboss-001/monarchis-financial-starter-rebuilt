@@ -147,7 +147,7 @@ export default function ClientDashboard({ initialData }: { initialData: Dashboar
         </section>
         <section className="panel">
           <h3>Notifications</h3>
-          {data.notifications.length ? data.notifications.map((item) => (
+          {data.notifications.length ? data.notifications.slice(0,5).map((item) => (
             <div key={`${item.title}-${item.time}`} className="activity-item">
               <strong>{item.title}</strong>
               <p>{item.detail}</p>
@@ -171,7 +171,7 @@ export default function ClientDashboard({ initialData }: { initialData: Dashboar
 
         <section className="panel">
           <h3>Recent payment requests</h3>
-          {data.paymentRequests.length ? data.paymentRequests.map((item) => (
+          {data.paymentRequests.length ? data.paymentRequests.slice(0,5).map((item) => (
             <div key={item.id} className="list-line">
               <span>{item.type}</span>
               <span>{item.amount} {item.currency}</span>

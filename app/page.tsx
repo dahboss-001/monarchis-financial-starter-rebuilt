@@ -90,6 +90,27 @@ export default function Home() {
           </div>
         </section>
 
+
+        <section className="section">
+          <div className="eyebrow">FREE TOOLS &amp; GUIDES</div>
+          <h2>Useful today, without an account.</h2>
+          <p>Browser-local tools and plain-English guides. Nothing you type into them is sent to Monarchis, and none of them moves money or promises a return.</p>
+          <div className="cards">
+            {[
+              ["Calculators", "Emergency fund, budget split, repayment, fees and more — arithmetic only.", "/calculators"],
+              ["Invoice generator", "Create a printable invoice document. Monarchis does not collect payment for it.", "/tools/invoice"],
+              ["Safety centre", "Check the red flags of a financial scam before you pay anyone.", "/safety"],
+              ["Guides & glossary", "Plain-English explanations, searchable, with checklists.", "/guides"],
+            ].map(([title, copy, href], index) => (
+              <article className="card" key={href}>
+                <span>0{index + 1}</span>
+                <h3><a href={href}>{title}</a></h3>
+                <p>{copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="section services">
           <div className="eyebrow">RISK DISCLOSURE</div>
           <h2>Responsible financial communication is essential.</h2>

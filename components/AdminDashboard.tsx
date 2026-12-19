@@ -103,7 +103,7 @@ export default function AdminDashboard({ initialData }: { initialData: AdminOver
         </section>
         <section className="panel">
           <h3>Support queue</h3>
-          {data.supportTickets.length ? data.supportTickets.map((ticket) => (
+          {data.supportTickets.length ? data.supportTickets.slice(0,5).map((ticket) => (
             <div key={ticket.id} className="list-line compact-line">
               <span>{ticket.subject}</span>
               <em>{ticket.status}</em>
@@ -161,7 +161,7 @@ export default function AdminDashboard({ initialData }: { initialData: AdminOver
         </section>
         <section className="panel">
           <h3>KYC cases</h3>
-          {data.kycCases.length ? data.kycCases.map((caseItem) => (
+          {data.kycCases.length ? data.kycCases.slice(0,5).map((caseItem) => (
             <div key={caseItem.id} className="list-line compact-line">
               <span>{caseItem.firstName} {caseItem.lastName}</span>
               <em>{caseItem.status}</em>
