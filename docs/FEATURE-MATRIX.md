@@ -17,7 +17,43 @@ and verified locally — not available to the public.
 - Tools hub `/tools`: calculators (emergency fund, budget split, repayment,
   user-rate currency conversion, fee checker, payment-share-of-income,
   weekly savings challenge), invoice generator (document only, no payment
-  collection), safety checker, readiness checklist.
+  collection), safety checker, readiness checklist, order ticket preview
+  (`/order-ticket`: pre-trade guards, every ticket blocked, fees not cleared),
+  funding & withdrawal preview (`/funding`: own-name/partner-direct guards,
+  every instruction blocked, no account details asked for),
+  statements preview (`/statements`: period/section reporting, honestly
+  empty, partner-as-source-of-truth, no official document issued).
+- Recurring plan preview (`/recurring`: schedule + affordability +
+  acknowledgements, every plan blocked, contributions arithmetic only,
+  no mandate created and no return projected).
+- Tax residency preview (`/tax-residency`: CRS/FATCA-style self-certification
+  rehearsal, every certification blocked, TIN status only — the number
+  itself is never asked for, and it is not tax advice).
+- Beneficiaries preview (`/beneficiaries`: beneficiary / joint holder /
+  authorised person / attorney / trusted contact rehearsal, every
+  nomination blocked, roles and shares only — no personal details asked
+  for, and it is not legal or estate advice).
+- Closure & transfer preview (`/closure`: close-and-withdraw / in-specie /
+  cash / partial exit rehearsal, every exit blocked, own-name destination
+  and fractional/wrapper/joint guards, no account details asked for).
+- Corporate actions & income preview (`/corporate-actions`: dividend /
+  reinvestment / rights / tender / merger / vote / split / return-of-capital
+  rehearsal, every election blocked, record-date, deadline, default-option,
+  fractional, withholding-tax and currency guards, no holding details
+  asked for and no amount or tax figure invented).
+- MVP readiness centre (`/mvp`: 14/26 MVP items built locally, 0 launch
+  gates passed, owner decision queue; built locally is not launch-ready;
+  audit in `docs/MVP-AUDIT.md`).
+- Data-rights preview (`/data-rights`: access/correction/erasure/
+  portability/restriction/objection/marketing opt-out rehearsal, every
+  request blocked, identity/retention/partner guards, no personal detail
+  asked for).
+- Business onboarding preview (`/business-onboarding`: KYB entity,
+  25%+ beneficial-owner, authorised-person and own-name banking checks,
+  every onboarding blocked, no names/numbers/documents asked for).
+- Fees & total-cost preview (`/fees`: every real fee line "not cleared",
+  hypothetical arithmetic only from visitor-typed rates, no Monarchis or
+  partner fee figure invented).
 - Complaints page with draft builder — a draft is **not** a submission; no
   verified complaints channel is configured yet.
 - Display preferences (light/dark theme, text size) stored on-device only,

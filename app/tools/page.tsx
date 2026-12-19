@@ -46,6 +46,78 @@ const TOOLS: Array<{ href: string; title: string; detail: string }> = [
       "Financial words explained in plain English, with cautions where a term — such as “guaranteed return” — is often used to mislead.",
   },
   {
+    href: "/order-ticket",
+    title: "Order ticket preview",
+    detail:
+      "Run the real pre-trade checks and see every blocker. No order is placed, no money moves and no fee figure is invented.",
+  },
+  {
+    href: "/funding",
+    title: "Funding & withdrawal preview",
+    detail:
+      "Run the real money-movement checks and see every blocker. No instruction is sent, no money moves and no account details are asked for.",
+  },
+  {
+    href: "/statements",
+    title: "Statements & reporting preview",
+    detail:
+      "Preview period reporting sections and blockers. No official statement is issued and no balance or return is invented.",
+  },
+  {
+    href: "/recurring",
+    title: "Recurring plan preview",
+    detail:
+      "Preview a regular investment schedule and affordability checks. No plan or payment mandate is created and no return is projected.",
+  },
+  {
+    href: "/tax-residency",
+    title: "Tax residency preview",
+    detail:
+      "Rehearse self-certification questions and reporting blockers. Nothing is submitted and no tax ID number is asked for.",
+  },
+  {
+    href: "/beneficiaries",
+    title: "Beneficiaries preview",
+    detail:
+      "Rehearse beneficiary, joint holder and authorised-person checks. Nothing is recorded and no personal details are asked for.",
+  },
+  {
+    href: "/closure",
+    title: "Closure & transfer preview",
+    detail:
+      "Rehearse closing an account or transferring holdings to another provider. Nothing is closed or moved and no account details are asked for.",
+  },
+  {
+    href: "/corporate-actions",
+    title: "Corporate actions & income preview",
+    detail:
+      "Rehearse dividend, rights, tender, merger and voting elections with record-date and deadline checks. Nothing is elected or paid and no holding details are asked for.",
+  },
+  {
+    href: "/mvp",
+    title: "MVP readiness",
+    detail:
+      "What is built locally, what is blocked and the owner decisions in order. Built locally is not launch-ready and no product is open.",
+  },
+  {
+    href: "/data-rights",
+    title: "Data rights preview",
+    detail:
+      "Rehearse access, correction, erasure and portability checks. Nothing is submitted and no personal detail is asked for.",
+  },
+  {
+    href: "/business-onboarding",
+    title: "Business onboarding preview",
+    detail:
+      "Rehearse KYB entity, beneficial-owner and own-name banking checks. No account opens and no names or numbers are asked for.",
+  },
+  {
+    href: "/fees",
+    title: "Fees & total cost preview",
+    detail:
+      "Every real fee line shown as not cleared. Hypothetical arithmetic uses only rates you type; no fee figure is invented.",
+  },
+  {
     href: "/search",
     title: "Site search",
     detail:

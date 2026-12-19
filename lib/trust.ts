@@ -59,6 +59,7 @@ export const DEVICE_DATA_KEYS = [
   "monarchis-budget-entries",
   "monarchis-reminders",
   "monarchis-invoice-draft",
+  "monarchis-waitlist-entry",
 ] as const;
 
 /** Only Monarchis' own known keys may be cleared — never arbitrary storage. */

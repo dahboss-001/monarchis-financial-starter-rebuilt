@@ -10,7 +10,9 @@ export const PUBLIC_ROUTES = [
   "/guides", "/guides/spot-a-financial-scam", "/guides/budgeting-basics",
   "/guides/understand-payment-requests", "/guides/prepare-for-verification",
   "/calculators", "/safety", "/readiness", "/tools", "/tools/invoice",
-  "/glossary", "/search", "/platform", "/complaints", "/updates", "/site-map", "/offline",
+  "/glossary", "/search", "/platform", "/disclosures", "/waitlist", "/launch-gates", "/suitability", "/order-ticket", "/funding", "/statements", "/recurring", "/tax-residency", "/beneficiaries", "/closure", "/corporate-actions", "/mvp", "/data-rights", "/business-onboarding", "/fees",
+  "/disclosures/stocks-etfs-core", "/disclosures/crypto-core", "/disclosures/real-estate-core",
+  "/disclosures/agriculture-core", "/disclosures/managed-core", "/complaints", "/updates", "/site-map", "/offline",
 ] as const;
 
 export const DISALLOWED_ROUTES = ["/dashboard/", "/admin/", "/api/", "/auth", "/onboarding"] as const;

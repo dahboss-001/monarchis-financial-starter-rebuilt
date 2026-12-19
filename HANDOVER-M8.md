@@ -303,3 +303,301 @@ Local branch only; discard branch or revert milestone commits. Production untouc
 
 ## 2026-12-19 platform foundation
 - lib/platform.ts: partner adapter interface + fail-closed unavailable adapter, eligibility engine (no rules enabled), 5-category catalogue (all unavailable, no partner claimed), gated order intent (EXECUTION_ENABLED=false), KYC workflow, portfolio/transaction structures honest-empty, hash-chained audit model. /platform page + eligibility checker; dashboard investments categories. Tests 112/112. No DB/deploy/push. Live investment requires verified partner + owner gate approval per ARCHITECTURE-PLAN.md.
+
+## 2026-12-19 partner onboarding / disclosures / waitlist (local only)
+- lib/partner-onboarding.ts: 10-check partner verification workflow
+  (legal entity, regulator register, permitted activities, custody
+  segregation, client contract, fees, KYC/AML, complaints, API security,
+  exit plan), fail-closed approval requiring complete evidence +
+  four-eyes (preparer != reviewer) + owner gate per product x country.
+  All 5 category cases start not-started, no partner claimed.
+- Admin `/admin/partners` (requireAdminPage, nav wired): checklist +
+  per-category blockers. Authenticated screen not screenshot-verified.
+- Public `/disclosures` + `/disclosures/[id]` SSG for all 5 products:
+  provider/regulator/custody/fees/risks/liquidity/documents/complaints,
+  all draft-not-cleared, no offer to invest. Footer + sitemap wired.
+- Public `/waitlist`: browser-local interest entry (name/email/country/
+  categories/consent), validated, saved only on device, explicitly not
+  submitted, creates no account/eligibility; key added to device-data
+  clear list.
+- Tests 117/117 (5 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL). Runtime: /disclosures, detail, /waitlist
+  200; /admin/partners 307 to /auth; unknown disclosure 404.
+- Screenshots: disclosures-desktop-2026-12-19.png,
+  waitlist-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. Live investment still requires verified
+  partner + legal + owner gate per product x country.
+
+## 2026-12-19 launch gates / suitability / partner events (local only)
+- lib/launch-gates.ts: 10-gate evaluator per product x country (partner
+  verified, agreement, disclosure cleared, country rule, KYC provider,
+  payment rail, complaints channel, reconciliation, legal sign-off,
+  owner approval). Shipped state: 0 gates passed, 0 products open.
+  Public `/launch-gates` table (Nigeria first), footer/sitemap/search wired.
+- lib/suitability.ts + `/suitability`: 5-question educational self-check
+  (loss reaction, horizon, emergency savings, knowledge, income impact),
+  hard caps (no emergency savings / money needed <1y / severe impact =>
+  not-ready regardless of score). Not advice, no recommendation, approves
+  nobody; nothing stored or sent (asserted in tests).
+- lib/partner-events.ts: webhook intake core — HMAC-SHA256 constant-time
+  signature verification (no/short secret rejects), 5-minute replay
+  window, event-type allowlist, duplicate-id rejection; reconciliation
+  core comparing partner positions (source of truth) vs shadow records
+  with exact decimal matching and break kinds (missing-in-shadow,
+  missing-at-partner, quantity/currency mismatch); a break halts orders.
+  No endpoint exposed and no partner configured yet.
+- Tests 122/122 (5 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL; /launch-gates + /suitability prerendered).
+  Runtime: /, /launch-gates, /suitability, /platform 200; unknown 404;
+  /api/status still demo/not_checked. Server stopped after checks.
+- Screenshots: launch-gates-desktop-2026-12-19.png,
+  suitability-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. Live investment still requires verified
+  partner + legal + owner gate per product x country.
+
+## 2026-12-19 pre-trade order ticket centre (local only)
+- lib/order-ticket.ts: pre-trade guards evaluated fail-closed — platform
+  eligibility/order intent, 6 acknowledgements, disclosure-version check
+  (draft-0 can never be acknowledged into an order), suitability band
+  (not-taken/not-ready block; cautious + crypto/managed warns),
+  concentration limits vs stated liquid savings (>savings blocks,
+  >25%/>50% warn, preview cap guardrail), sell-side verified-holdings
+  check. Every ticket status is "blocked"; fees/FX stated not cleared,
+  no fee/total-cost figure invented, custody partner-only.
+- Public `/order-ticket` + OrderTicket component: browser-local preview,
+  copyable summary, nothing stored or sent (asserted in tests).
+  Footer/sitemap/search/tools wired.
+- Tests 126/126 (4 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL; /order-ticket prerendered static).
+- Runtime: /, /order-ticket, /suitability, /launch-gates 200; unknown
+  404; /api/status still demo/not_checked. Server stopped after checks.
+- Screenshots: order-ticket-desktop-2026-12-19.png,
+  order-ticket-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. Live investment still requires verified
+  partner + legal + owner gate per product x country.
+
+## 2026-12-19 funding & withdrawal instruction centre (local only)
+- lib/money-movement.ts: money-movement guards evaluated fail-closed —
+  no partner/payment rail/verified client account/screening configured,
+  own-name only (cash/third-party refused, card withdrawals refused,
+  card-funding and crypto irreversibility warnings), 5 acknowledgements
+  (own name, source of funds, partner-direct, fees unknown, no guarantee),
+  KYC-approved requirement, amount/currency/country validation, preview
+  cap + large-amount source-of-funds warning, currency-mismatch FX
+  warning, withdrawal verified-balance + return-to-source rules. Every
+  instruction status is "blocked"; fees/FX/limits/settlement stated not
+  cleared, no figure or arrival time invented; Monarchis publishes no
+  account details and holds no customer funds (scam warning included).
+- Public `/funding` + MoneyMovementPreview component: browser-local
+  preview, copyable summary, asks for no bank/card details, nothing
+  stored or sent (asserted in tests). Footer/sitemap/search/tools wired;
+  feature matrix updated.
+- Tests 130/130 (4 new: all instructions blocked with honest reasons,
+  method rules, amount/KYC/currency/withdrawal guards, routes/search/
+  footer/tools/no-storage/no-bank-detail-inputs), lint/typecheck/
+  production build clean (dummy auth env, no DATABASE_URL; `/funding`
+  prerendered static).
+- Runtime: /, /funding, /order-ticket, /launch-gates 200; unknown 404;
+  /api/status still demo/not_checked, moneyMovement unavailable.
+  Server stopped after checks.
+- Screenshots: funding-desktop-2026-12-19.png,
+  funding-mobile-2026-12-19.png (visually checked, clean, no overflow).
+- No DB/deploy/push/spend. Live money movement still requires verified
+  partner + payment rail + legal + owner gate per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (pre-existing research doc).
+
+## 2026-12-19 statements & reporting centre (local only)
+- lib/statements.ts: reporting guards evaluated fail-closed — no
+  partner/custodian, verified account or reconciliation configured, so
+  every statement is "unavailable" and all sections (holdings,
+  transactions, fees, income, corporate actions) are honestly empty.
+  Period/type/currency/category/section validation, future-period and
+  monthly/quarterly shape warnings, tax-year blocker (tax reporting not
+  configured, no tax advice), partner-as-source-of-truth and statement
+  authenticity warnings, formula-neutralised CSV preview. No balance,
+  return, fee total or tax figure invented.
+- Public `/statements` + StatementPreview component: browser-local
+  preview, copyable summary/CSV, nothing stored or sent (asserted in
+  tests). Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 133/133 (3 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL; `/statements` prerendered static).
+- Runtime: /, /statements, /funding 200; unknown 404; /api/status still
+  demo/not_checked, moneyMovement unavailable. Server stopped.
+- Screenshots: statements-desktop-2026-12-19.png,
+  statements-mobile-2026-12-19.png (visually checked, clean, no overflow).
+- No DB/deploy/push/spend. Official statements still require a verified
+  partner/custodian + legal + owner gate per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 recurring investment plan centre (local only)
+- lib/recurring-plan.ts: recurring-plan guards evaluated fail-closed —
+  no authorised partner, open product, payment mandate/collection rail
+  or open launch gate, so every plan is "blocked". Schedule arithmetic
+  only (weekly/fortnightly/monthly/quarterly, month-end clamping,
+  optional annual increase, monthly equivalent, total contributions);
+  no growth, return or future value projected, regular investing stated
+  not to guarantee a profit. 6 acknowledgements (capital risk, no
+  mandate, pause/cancel and missed-payment terms undocumented, fees
+  unknown, partner custody), suitability band guards, affordability vs
+  stated monthly income (>income blocks, >25%/>50% warn, unstated =
+  unchecked warning), amount/payment-count/increase/currency/date
+  validation, past-start and after-28th warnings, preview cap.
+- Public `/recurring` + RecurringPlanPreview component: browser-local
+  preview with first-12 schedule and copyable summary, asks for no
+  bank/card details, nothing stored or sent (asserted in tests).
+  Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 136/136 (3 new: all plans blocked + contributions-only maths,
+  schedule/increase/affordability/acknowledgement guards, routes/
+  search/footer/tools/no-storage/no-bank-detail-inputs), lint/
+  typecheck/production build clean (dummy auth env, no DATABASE_URL;
+  `/recurring` prerendered static).
+- Runtime: /, /recurring, /statements 200; unknown 404; /api/status
+  still demo/not_checked, moneyMovement unavailable. Server stopped.
+- Screenshots: recurring-desktop-2026-12-19.png,
+  recurring-mobile-2026-12-19.png (visually checked, clean, no overflow).
+- No DB/deploy/push/spend. A real recurring plan still requires a
+  verified partner + documented mandate/pause/missed-payment terms +
+  legal + owner gate per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 tax residency self-certification centre (local only)
+- lib/tax-residency.ts: CRS/FATCA-style self-certification guards
+  evaluated fail-closed — no authorised partner/reporting registration,
+  verified account/KYC or open launch gate, so every certification is
+  "blocked". Up to 4 countries of tax residence with TIN status only
+  (have/applied/not-issued/not-required/unknown — the TIN itself is
+  never asked for), duplicate/invalid country codes blocked, dual
+  residence and citizenship/residence mismatch warnings, US-person and
+  US-birthplace indicators (US person without a US TIN on record
+  blocks), 5 acknowledgements (truthful, change of circumstances,
+  reporting/exchange, not tax advice, no submission today).
+- Public `/tax-residency` + TaxResidencyPreview component: browser-local
+  rehearsal with copyable summary, asks for no TIN/passport/document
+  number, nothing stored or sent (asserted in tests). Footer/sitemap/
+  search/tools wired; feature matrix updated.
+- Tests 139/139 (3 new: all certifications blocked + no number asked
+  for, residence/TIN/citizenship/US-indicator guards, routes/search/
+  footer/tools/no-storage), lint/typecheck/production build clean
+  (dummy auth env, no DATABASE_URL; `/tax-residency` prerendered static).
+- Runtime: /, /tax-residency, /recurring 200; unknown 404; /api/status
+  still demo/not_checked, moneyMovement unavailable. Server stopped.
+- Screenshots: tax-residency-desktop-2026-12-19.png,
+  tax-residency-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. A real self-certification still requires a
+  verified partner + reporting registration + legal review + owner gate
+  per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 beneficiaries & authorised-persons centre (local only)
+- lib/beneficiaries.ts: nomination/mandate guards evaluated
+  fail-closed — no verified account, authorised partner/custodian, KYC
+  provider/legal review or open launch gate, so every nomination is
+  "blocked". Roles (beneficiary, joint holder, authorised person,
+  attorney under power of attorney, trusted contact) with relationship
+  and share percentage only — never a name, date of birth, ID number or
+  contact detail. Beneficiary shares must total exactly 100%, shares on
+  non-ownership roles warn, minors/evidence/joint-holder/mandate risks
+  warn, will status checked, 5 acknowledgements. General information,
+  not legal or estate advice.
+- Public `/beneficiaries` + BeneficiariesPreview component:
+  browser-local rehearsal with copyable summary, nothing stored or sent
+  (asserted in tests). Footer/sitemap/search/tools wired; feature
+  matrix updated.
+- Tests 142/142 (3 new: all nominations blocked + no personal detail
+  asked for, share/role/minor/evidence/will guards, routes/search/
+  footer/tools/no-storage), lint/typecheck/production build clean
+  (dummy auth env, no DATABASE_URL; `/beneficiaries` prerendered
+  static).
+- Runtime: /, /beneficiaries, /tax-residency 200; unknown 404;
+  /api/status still demo/not_checked, moneyMovement unavailable.
+  Server stopped.
+- Screenshots: beneficiaries-desktop-2026-12-19.png,
+  beneficiaries-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. A real nomination still requires a verified
+  partner + KYC/legal review + owner gate per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 account closure & transfer-out centre (local only)
+- lib/account-closure.ts: exit guards evaluated fail-closed — no
+  verified account, authorised partner/custodian or transfer rail, so
+  every closure/transfer is "blocked". Four exit modes (close-and-
+  withdraw, in-specie transfer, sell-and-transfer-cash, partial
+  transfer); negative cash and non-own-name destination block; open
+  orders, recurring mandate, pending settlement, fractional holdings,
+  tax wrapper, joint account and cross-border destination warn; 5
+  acknowledgements (irreversible, records retention, fees unknown,
+  out-of-market/tax, no submission). No exit fee figure invented and
+  no account/destination detail ever asked for; scam warning against
+  moving money to a personal account to "release" funds.
+- Public `/closure` + ClosurePreview component: browser-local
+  rehearsal, copyable summary, nothing stored or sent (asserted in
+  tests). Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 145/145 (3 new: all exits blocked + no account detail asked
+  for, debt/destination/fractional/wrapper/joint guards, routes/
+  search/footer/tools/no-storage), lint/typecheck/production build
+  clean (dummy auth env, no DATABASE_URL; `/closure` prerendered
+  static).
+- Runtime: /, /closure, /beneficiaries 200; unknown 404; /api/status
+  still demo/not_checked, moneyMovement unavailable. Server stopped.
+- Screenshots: closure-desktop-2026-12-19.png,
+  closure-mobile-2026-12-19.png (visually checked, clean).
+- No DB/deploy/push/spend. A real closure/transfer still requires a
+  verified partner + transfer rail + documented exit fees + owner gate
+  per product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 corporate actions & income centre (local only)
+- lib/corporate-actions.ts: corporate-action guards evaluated
+  fail-closed — no verified account, holdings record or authorised
+  partner/custodian feed, so every election/payment/vote is "blocked".
+  Eight events (cash dividend, dividend election, rights issue, tender
+  offer, merger election, shareholder vote, split, return of capital)
+  with per-event valid-election refusal, record-date entitlement and
+  passed-deadline blockers, rights-subscription funding blocker,
+  default-option/lapse, scrip-price, proration, fractional cash-in-lieu,
+  withholding-tax, FX and wrapper warnings; 5 acknowledgements. No
+  amount, price or tax figure invented and no company/ticker/account
+  detail ever asked for; scam warning against paying a fee to "claim"
+  a dividend or entitlement.
+- Public `/corporate-actions` + CorporateActionsPreview: browser-local
+  rehearsal, copyable summary, nothing stored or sent (asserted in
+  tests). Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 148/148 (3 new: all elections blocked + no holding detail asked
+  for, record-date/deadline/validity/funding guards, routes/search/
+  footer/tools/no-storage), lint, typecheck, production build clean
+  (dummy auth env, no DATABASE_URL; `/corporate-actions` prerendered
+  static).
+- Runtime: /, /corporate-actions, /closure 200; unknown 404;
+  /api/status still demo/not_checked, moneyMovement unavailable.
+  Server stopped after checks.
+- Screenshots: corporate-actions-desktop-2026-12-19.png,
+  corporate-actions-mobile-2026-12-19.png (visually checked, clean,
+  no overflow).
+- No DB/deploy/push/spend. A real election/payment/vote still requires
+  a verified partner/custodian + documented tax/fees + owner gate per
+  product x country.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
+
+## 2026-12-19 MVP audit + remaining local pieces (local only)
+- MVP defined as first controlled launch gate: one category, Nigeria
+  first, invited cohort, verified licensed partner holds custody/money.
+  Full five-category Nigeria + international direction unchanged.
+- `docs/MVP-AUDIT.md` + `lib/mvp.ts` + `/mvp`: 14/26 items built locally,
+  12 blocked (owner 3, partner 2, legal 2, DB/auth 2, provider 3),
+  launchReady hard-coded false, 0 gates passed, 0 products open, owner
+  decision queue in order.
+- New centres: `/data-rights`, `/business-onboarding`, `/fees` — all
+  fail-closed/blocked, browser-local, nothing stored/sent, no personal/
+  business detail asked for, no fee figure invented (hypothetical rates
+  only). Footer/sitemap/search/tools wired; feature matrix updated.
+- Tests 153/153 (5 new), lint/typecheck/production build clean (dummy
+  auth env, no DATABASE_URL; all four routes prerendered static).
+- Runtime: /, /mvp, /data-rights, /business-onboarding, /fees,
+  /launch-gates 200; unknown 404; /api/status demo/not_checked,
+  moneyMovement unavailable. Server stopped after checks.
+- Screenshots: mvp-desktop-2026-12-19.png, fees-mobile-2026-12-19.png
+  (visually checked, clean, no overflow).
+- No DB/deploy/push/spend/live money. Remaining MVP work needs owner
+  decisions, partner verification/agreement, legal review, DB/auth
+  verification and providers — see docs/MVP-AUDIT.md queue.
+  `docs/PARTNER-SHORTLIST.md` remains untracked (research doc).
