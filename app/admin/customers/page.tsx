@@ -1,1 +1,14 @@
-import DashboardShell from "@/components/DashboardShell";import {requireAdminPage} from "@/lib/admin-page";export const dynamic="force-dynamic";export default async function Page({searchParams}:{searchParams:Promise<{q?:string}>}){const{overview}=await requireAdminPage();const q=((await searchParams).q??"").toLowerCase();const rows=overview.users.filter(u=>JSON.stringify(u).toLowerCase().includes(q));return <DashboardShell admin><div className="eyebrow">ADMINISTRATION</div><h1>Customers</h1><form className="toolbar"><label>Search<input type="search" name="q" aria-label="Search records" defaultValue={q} placeholder="Search records"/></label><button className="outline">Search</button></form>{rows.length?<div className="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead><tbody>{rows.map(u=><tr key={u.id}><td>{u.name||"—"}</td><td>{u.email}</td><td>{u.status}</td><td>{u.createdAt}</td></tr>)}</tbody></table></div>:<p className="empty-state">No customers match.</p>}</DashboardShell>}
+import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
+import { Pagination, SearchToolbar } from "@/components/ListControls";
+import { requireAdminPage } from "@/lib/admin-page";
+import { normalizeQuery, paginate, searchRows } from "@/lib/list-query";
+export const dynamic = "force-dynamic";
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+  const { overview } = await requireAdminPage(); const sp = await searchParams; const q = normalizeQuery(sp.q);
+  const page = paginate(searchRows(overview.users, q, (u) => [u.name, u.email, u.status]), sp.page, 10);
+  return <DashboardShell admin><div className="eyebrow">ADMINISTRATION</div><h1>Customers</h1>
+    <SearchToolbar q={q} label="Search customers" />
+    {page.rows.length ? <div className="table-wrap"><table><caption className="sr-only">Customers</caption><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead><tbody>{page.rows.map(u=><tr key={u.id}><td><Link href={`/admin/customers/${u.id}`}>{u.name||"View customer"}</Link></td><td>{u.email}</td><td>{u.status}</td><td>{u.createdAt}</td></tr>)}</tbody></table></div> : <p className="empty-state">No customers match.</p>}
+    <Pagination base="/admin/customers" q={q} page={page} /></DashboardShell>;
+}
