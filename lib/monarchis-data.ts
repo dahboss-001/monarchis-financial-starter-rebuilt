@@ -9,6 +9,7 @@ import {
   type DatabaseColumn,
 } from "@/lib/postgres";
 import type { PoolClient } from "pg";
+import { deriveNotifications, type AppNotification } from "@/lib/notifications";
 
 export type ProductStatus = "draft" | "active" | "suspended" | "archived";
 export type RiskBand = "Conservative" | "Balanced" | "Growth" | "Opportunistic";
@@ -88,7 +89,7 @@ export type DashboardOverview = {
   stats: Array<{ label: string; value: string }>;
   activity: Array<{ title: string; detail: string; meta: string }>;
   portfolio: Array<{ name: string; allocation: string; status: string; }>; 
-  notifications: Array<{ title: string; detail: string; time: string }>;
+  notifications: AppNotification[];
   supportTickets: SupportTicketRecord[];
   kycCases: KycCaseRecord[];
   paymentRequests: PaymentRequestRecord[];
@@ -1041,8 +1042,6 @@ export async function getDashboardOverview(
     };
   }
 
-  const ticketState = state.supportTickets.slice(0, 3);
-  const paymentState = state.paymentRequests.slice(0, 3);
   const pendingDeposits = state.paymentRequests.filter((request) => request.type === "deposit" && request.status === "pending").length;
   const openSupportCount = state.supportTickets.filter((ticket) => ticket.status !== "resolved").length;
   const stats = [
@@ -1062,14 +1061,10 @@ export async function getDashboardOverview(
       ...state.supportTickets.map((r) => ({ title: `Support ticket ${r.status.replaceAll("_", " ")}`, detail: r.subject, meta: r.createdAt })),
     ].sort((a,b)=>b.meta.localeCompare(a.meta)).slice(0,10),
     portfolio: [],
-    notifications: [
-      ...state.paymentRequests.filter(r=>r.status!=="pending").map(r=>({title:"Payment request updated",detail:`${r.type} request is ${r.status}.`,time:r.createdAt})),
-      ...state.kycCases.filter(r=>r.status!=="submitted").map(r=>({title:"Verification updated",detail:`KYC status is ${r.status.replaceAll("_"," ")}.`,time:r.createdAt})),
-      ...state.supportTickets.filter(r=>r.status!=="new").map(r=>({title:"Support updated",detail:`Ticket "${r.subject}" is ${r.status.replaceAll("_"," ")}.`,time:r.createdAt})),
-    ],
-    supportTickets: ticketState,
-    kycCases: state.kycCases.slice(0, 3),
-    paymentRequests: paymentState,
+    notifications: deriveNotifications(state),
+    supportTickets: state.supportTickets,
+    kycCases: state.kycCases,
+    paymentRequests: state.paymentRequests,
   };
 }
 
@@ -1093,7 +1088,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     kycCases: state.kycCases,
     paymentRequests: state.paymentRequests,
     supportTickets: state.supportTickets,
-    auditLogs: state.auditLogs.slice(0, 8),
+    auditLogs: state.auditLogs,
     products: state.products,
   };
 }

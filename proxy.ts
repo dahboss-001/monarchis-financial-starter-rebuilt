@@ -1,10 +1,13 @@
 import { auth } from "@/lib/auth/server";
 
+// Only protected areas go through auth middleware. Public and unknown
+// routes must fall through so Next.js can render app/not-found.tsx (404)
+// instead of redirecting every unknown path to /auth.
 export default auth.middleware({
   loginUrl: "/auth",
-  publicRoutes: ["/", "/about", "/services", "/markets", "/faq", "/contact", "/privacy", "/terms", "/risk", "/auth", "/auth/forgot-password", "/auth/reset-password", "/personal-banking", "/business-banking", "/investments", "/pricing", "/help", "/api/health/database"],
+  publicRoutes: [],
 });
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/onboarding"],
 };

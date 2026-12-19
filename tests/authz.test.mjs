@@ -14,7 +14,7 @@ test("every API route enforces auth or is health/auth handler",async()=>{
  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name==="route.ts"?[path.join(d,e.name)]:[]);
  for(const f of walk("app/api")){
   const s=fs.readFileSync(f,"utf8");
-  if(f.includes("api/auth/")||f.includes("api/health/"))continue;
+  if(f.includes("api/auth/")||f.includes("api/health/")||f.includes("api/status/"))continue; // status: public read-only demo state, no DB (asserted in dashboard-tools tests)
   assert.match(s,/getCurrentSessionUser|requireAdminSession/,f+" must check session server-side");
   if(f.includes("api/admin/")||f.includes("api/products/"))assert.match(s,/requireAdminSession/,f+" must require admin");
   if(/export async function (POST|PATCH|PUT|DELETE)/.test(s)){assert.match(s,/csrfGuard/,f+" write needs CSRF guard");assert.match(s,/rateLimit/,f+" write needs rate limit");assert.match(s,/readJson/,f+" write needs bounded JSON");}
