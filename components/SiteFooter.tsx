@@ -23,6 +23,7 @@ export default function SiteFooter() {
         <Link href="/personal-banking">Personal</Link>
         <Link href="/business-banking">Business</Link>
         <Link href="/investments">Investments</Link>
+        <Link href="/platform">Platform</Link>
         <Link href="/pricing">Pricing</Link>
         <Link href="/help">Help centre</Link>
         <Link href="/guides">Guides</Link>

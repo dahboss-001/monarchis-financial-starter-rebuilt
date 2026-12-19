@@ -300,3 +300,6 @@ Local branch only; discard branch or revert milestone commits. Production untouc
   DB schema verification/migration, staging auth smoke, payment/KYC/
   notification/monitoring providers, verified contact/complaints/security
   channels, legal/licensing review, push/merge/deploy.
+
+## 2026-12-19 platform foundation
+- lib/platform.ts: partner adapter interface + fail-closed unavailable adapter, eligibility engine (no rules enabled), 5-category catalogue (all unavailable, no partner claimed), gated order intent (EXECUTION_ENABLED=false), KYC workflow, portfolio/transaction structures honest-empty, hash-chained audit model. /platform page + eligibility checker; dashboard investments categories. Tests 112/112. No DB/deploy/push. Live investment requires verified partner + owner gate approval per ARCHITECTURE-PLAN.md.
